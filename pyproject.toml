@@ -1,26 +1,184 @@
-# Railway Deployment Configuration for Operations Service
-# This service contains all the backend APIs including staff management
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
 
-# Build Configuration
-[build]
-builder = "DOCKERFILE"
-dockerfilePath = "Backend/operations/Dockerfile"
+[project]
+name = "operations"
+version = "1.0.0"
+description = "RestroManage Operations Service - Inventory, menu and table management"
+authors = [
+    {name = "RestroManage Team", email = "dev@restromanage.com"}
+]
+readme = "README.md"
+license = {text = "MIT"}
+requires-python = ">=3.11"
+keywords = ["fastapi", "operations", "inventory", "menu", "restaurant"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Framework :: FastAPI",
+    "Topic :: Internet :: WWW/HTTP :: HTTP Servers",
+    "Topic :: Software Development :: Libraries :: Application Frameworks",
+    "Topic :: Office/Business :: Financial :: Point-Of-Sale",
+]
 
-# Runtime Configuration  
-[deploy]
-runtime = "V2"
-numReplicas = 1
-healthcheckPath = "/health"
-healthcheckTimeout = 300
-restartPolicyType = "ON_FAILURE"
-restartPolicyMaxRetries = 10
+dependencies = [
+    "fastapi>=0.104.1",
+    "uvicorn[standard]>=0.24.0",
+    "sqlalchemy>=2.0.23",
+    "alembic>=1.12.1",
+    "psycopg2-binary>=2.9.9",
+    "python-jose[cryptography]>=3.3.0",
+    "passlib[bcrypt]>=1.7.4",
+    "python-multipart>=0.0.6",
+    "pydantic>=2.5.0",
+    "python-decouple>=3.8",
+    "python-dateutil>=2.8.2",
+    "requests>=2.31.0",
+]
 
-# Environment Variables for Production
-[variables]
-ENVIRONMENT = "production"
-HOST = "0.0.0.0"
-PORT = "8000"
-DATABASE_URL = "${{Postgres.DATABASE_URL}}"
-DEBUG = "false"
-LOG_LEVEL = "info"
-GCAL_SYNC_ENABLED = "false"
+[project.optional-dependencies]
+dev = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.1.0",
+    "black>=23.7.0",
+    "isort>=5.12.0",
+    "flake8>=6.0.0",
+    "mypy>=1.5.0",
+    "pre-commit>=3.3.0",
+    "sqlalchemy-stubs>=0.4",
+]
+
+test = [
+    "pytest>=7.4.0",
+    "pytest-asyncio>=0.21.0",
+    "pytest-cov>=4.1.0",
+    "httpx>=0.25.2",
+    "faker>=20.1.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/restromanage/operations"
+Documentation = "https://docs.restromanage.com/operations"
+Repository = "https://github.com/restromanage/operations.git"
+Issues = "https://github.com/restromanage/operations/issues"
+
+[project.scripts]
+operations = "main:app"
+
+[tool.hatch.build.targets.wheel]
+packages = ["services"]
+
+[tool.black]
+line-length = 88
+target-version = ['py311']
+include = '\.pyi?$'
+extend-exclude = '''
+/(
+    \.git
+    | \.mypy_cache
+    | \.tox
+    | \.venv
+    | _build
+    | buck-out
+    | build
+    | dist
+)/
+'''
+
+[tool.isort]
+profile = "black"
+multi_line_output = 3
+line-length = 88
+known_first_party = ["services"]
+
+[tool.mypy]
+python_version = "3.11"
+warn_return_any = true
+warn_unused_configs = true
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+check_untyped_defs = true
+disallow_untyped_decorators = true
+no_implicit_optional = true
+warn_redundant_casts = true
+warn_unused_ignores = true
+warn_no_return = true
+warn_unreachable = true
+strict_equality = true
+
+[tool.pytest.ini_options]
+minversion = "7.0"
+addopts = "-ra -q --strict-markers --strict-config"
+testpaths = ["tests"]
+asyncio_mode = "auto"
+markers = [
+    "slow: marks tests as slow (deselect with '-m \"not slow\"')",
+    "integration: marks tests as integration tests",
+    "unit: marks tests as unit tests",
+    "operations: marks tests as operations related",
+    "inventory: marks tests as inventory related",
+    "menu: marks tests as menu related",
+]
+
+[tool.coverage.run]
+source = ["services"]
+omit = [
+    "*/tests/*",
+    "*/venv/*",
+    "*/.venv/*",
+]
+
+[tool.coverage.report]
+exclude_lines = [
+    "pragma: no cover",
+    "def __repr__",
+    "raise AssertionError",
+    "raise NotImplementedError",
+]
+
+[tool.ruff]
+target-version = "py311"
+line-length = 88
+select = [
+    "E",  # pycodestyle errors
+    "W",  # pycodestyle warnings
+    "F",  # pyflakes
+    "I",  # isort
+    "B",  # flake8-bugbear
+    "C4", # flake8-comprehensions
+    "UP", # pyupgrade
+]
+ignore = [
+    "E501",  # line too long, handled by black
+    "B008",  # do not perform function calls in argument defaults
+]
+
+[tool.ruff.per-file-ignores]
+"__init__.py" = ["F401"]
+
+# Railway Deployment Configuration (Legacy - for deployment reference)
+# [build]
+# builder = "DOCKERFILE"
+# dockerfilePath = "Backend/operations/Dockerfile"
+# 
+# [deploy]
+# runtime = "V2"
+# numReplicas = 1
+# healthcheckPath = "/health"
+# healthcheckTimeout = 300
+# restartPolicyType = "ON_FAILURE"
+# restartPolicyMaxRetries = 10
+# 
+# [variables]
+# ENVIRONMENT = "production"
+# HOST = "0.0.0.0"
+# PORT = "8000"
+# DATABASE_URL = "${{Postgres.DATABASE_URL}}"
+# DEBUG = "false"
+# LOG_LEVEL = "info"
+# GCAL_SYNC_ENABLED = "false"

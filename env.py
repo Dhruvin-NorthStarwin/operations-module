@@ -23,20 +23,20 @@ class OperationsServiceConfig:
         # SERVER CONFIGURATION
         # ===========================================
         
-        # Railway provides PORT dynamically
-        self.PORT = int(os.getenv("PORT", "8002"))
-        self.HOST = os.getenv("HOST", "0.0.0.0")
-        self.ENVIRONMENT = os.getenv("ENVIRONMENT", "production")
-        self.DEBUG = os.getenv("DEBUG", "false").lower() == "true"
+        # Local development only
+        self.PORT = int(os.getenv("PORT", "8001"))
+        self.HOST = os.getenv("HOST", "127.0.0.1")
+        self.ENVIRONMENT = "development"
+        self.DEBUG = True
         
         # ===========================================
         # DATABASE CONFIGURATION
         # ===========================================
         
-        # Railway Database URL (primary)
+        # Local database URL (set via env or fallback to placeholder)
         self.DATABASE_URL = os.getenv(
             "DATABASE_URL",
-            "postgresql://postgres:kJHSmCZEqrnogjEKIOkjFnUrHEhxwBXx@yamanote.proxy.rlwy.net:22833/railway"
+            "postgresql://postgres:postgres@localhost:5432/restro_manage"
         )
         
         # Sanitize DATABASE_URL
@@ -50,17 +50,13 @@ class OperationsServiceConfig:
         # CORS CONFIGURATION
         # ===========================================
         
-        self.ALLOWED_ORIGINS = os.getenv(
-            "ALLOWED_ORIGINS",
-            "http://localhost:5175,http://localhost:5176,http://localhost:3000"
-        ).split(",")
-        
-        # Add Railway frontend URL if in production
-        if self.ENVIRONMENT == "production":
-            self.ALLOWED_ORIGINS.extend([
-                "https://*.railway.app",
-                "https://*.up.railway.app"
-            ])
+        self.ALLOWED_ORIGINS = [
+            "http://localhost:5173",
+            "http://localhost:5174",
+            "http://localhost:5175",
+            "http://localhost:5176",
+            "http://localhost:3000",
+        ]
         
         # ===========================================
         # INVENTORY CONFIGURATION
@@ -100,15 +96,9 @@ class OperationsServiceConfig:
         # EXTERNAL SERVICES
         # ===========================================
         
-        self.AUTH_SERVICE_URL = os.getenv("AUTH_SERVICE_URL", "https://auth-service-production-d31d.up.railway.app")
-        self.ANALYTICS_SERVICE_URL = os.getenv("ANALYTICS_SERVICE_URL", "https://analytics-production-0a14.up.railway.app")
-        self.STAFF_SERVICE_URL = os.getenv("STAFF_SERVICE_URL", "https://staff-production-1fdd.up.railway.app")
-        
-        # Development overrides
-        if self.ENVIRONMENT == "development":
-            self.AUTH_SERVICE_URL = os.getenv("AUTH_SERVICE_URL", "http://localhost:8005")
-            self.ANALYTICS_SERVICE_URL = os.getenv("ANALYTICS_SERVICE_URL", "http://localhost:8001")
-            self.STAFF_SERVICE_URL = os.getenv("STAFF_SERVICE_URL", "http://localhost:8003")
+        self.AUTH_SERVICE_URL = os.getenv("AUTH_SERVICE_URL", "http://localhost:8005")
+        self.ANALYTICS_SERVICE_URL = os.getenv("ANALYTICS_SERVICE_URL", "http://localhost:8002")
+        self.STAFF_SERVICE_URL = os.getenv("STAFF_SERVICE_URL", "http://localhost:8003")
         
         # ===========================================
         # SECURITY CONFIGURATION

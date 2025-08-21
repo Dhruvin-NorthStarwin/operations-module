@@ -1,4 +1,4 @@
-# Production Dockerfile for Operations Management Service with Standalone Inventory Interface
+# Production Dockerfile for Operations Management Service with UV package manager
 FROM python:3.11-slim
 
 # Set environment variables
@@ -9,7 +9,7 @@ ENV PYTHONPATH=/app/Backend
 # Create app directory
 WORKDIR /app
 
-# Install system dependencies
+# Install system dependencies and UV
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
         gcc \
@@ -18,10 +18,12 @@ RUN apt-get update \
         netcat-openbsd \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy requirements and install Python dependencies
+# Install UV package manager
+RUN pip install uv
+
+# Copy requirements and install Python dependencies with UV
 COPY Backend/operations/requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip \
-    && pip install --no-cache-dir -r requirements.txt
+RUN uv pip install --system --no-cache -r requirements.txt
 
 # Copy Backend directory (includes operations and shared modules)
 COPY Backend/ ./Backend/
