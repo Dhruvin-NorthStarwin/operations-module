@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RestroManage - Inventory Management</title>
+    <link rel="stylesheet" href="/static/inventory.css">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-content">
+                <div class="logo">
+                    <i class="fas fa-utensils"></i>
+                    <h1>RestroManage</h1>
+                </div>
+                <div class="header-actions">
+                    <button class="btn btn-primary" onclick="showAddMaterialModal()">
+                        <i class="fas fa-plus"></i> Add Raw Material
+                    </button>
+                    <button class="btn btn-secondary" onclick="showAddPrepItemModal()">
+                        <i class="fas fa-chef-hat"></i> Add Prep Item
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav-tabs">
+            <button class="tab-btn active" onclick="showTab('dashboard')">
+                <i class="fas fa-chart-dashboard"></i> Dashboard
+            </button>
+            <button class="tab-btn" onclick="showTab('raw-materials')">
+                <i class="fas fa-boxes"></i> Raw Materials
+            </button>
+            <button class="tab-btn" onclick="showTab('prep-items')">
+                <i class="fas fa-chef-hat"></i> Prep Items
+            </button>
+            <button class="tab-btn" onclick="showTab('alerts')">
+                <i class="fas fa-exclamation-triangle"></i> Alerts
+                <span id="alert-badge" class="badge badge-danger" style="display: none;">0</span>
+            </button>
+        </nav>
+
+        <!-- Dashboard Tab -->
+        <div id="dashboard" class="tab-content active">
+            <div class="dashboard-grid">
+                <!-- Key Metrics -->
+                <div class="metric-cards">
+                    <div class="metric-card">
+                        <div class="metric-icon">
+                            <i class="fas fa-boxes"></i>
+                        </div>
+                        <div class="metric-content">
+                            <h3 id="total-raw-materials">0</h3>
+                            <p>Raw Materials</p>
+                            <small id="low-stock-materials">0 low stock</small>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon">
+                            <i class="fas fa-chef-hat"></i>
+                        </div>
+                        <div class="metric-content">
+                            <h3 id="total-prep-items">0</h3>
+                            <p>Prep Items</p>
+                            <small id="low-stock-prep">0 low stock</small>
+                        </div>
+                    </div>
+
+                    <div class="metric-card">
+                        <div class="metric-icon">
+                            <i class="fas fa-pound-sign"></i>
+                        </div>
+                        <div class="metric-content">
+                            <h3 id="total-value">£0.00</h3>
+                            <p>Total Value</p>
+                            <small>Current inventory</small>
+                        </div>
+                    </div>
+
+                    <div class="metric-card critical">
+                        <div class="metric-icon">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div class="metric-content">
+                            <h3 id="critical-alerts">0</h3>
+                            <p>Critical Alerts</p>
+                            <small>Require attention</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Recent Alerts -->
+                <div class="recent-alerts">
+                    <h3><i class="fas fa-exclamation-triangle"></i> Recent Alerts</h3>
+                    <div id="recent-alerts-list">
+                        <div class="no-alerts">
+                            <i class="fas fa-check-circle"></i>
+                            <p>No recent alerts</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Low Stock Items -->
+                <div class="low-stock-items">
+                    <h3><i class="fas fa-chart-line"></i> Low Stock Items</h3>
+                    <div id="low-stock-list">
+                        <div class="no-items">
+                            <i class="fas fa-check-circle"></i>
+                            <p>All items are well stocked</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Raw Materials Tab -->
+        <div id="raw-materials" class="tab-content">
+            <div class="content-header">
+                <h2><i class="fas fa-boxes"></i> Raw Materials</h2>
+                <div class="search-filters">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="material-search" placeholder="Search materials..." oninput="filterMaterials()">
+                    </div>
+                    <select id="material-category-filter" onchange="filterMaterials()">
+                        <option value="">All Categories</option>
+                        <option value="vegetables">Vegetables</option>
+                        <option value="fruits">Fruits</option>
+                        <option value="meat">Meat</option>
+                        <option value="seafood">Seafood</option>
+                        <option value="dairy">Dairy</option>
+                        <option value="grains">Grains</option>
+                        <option value="spices">Spices</option>
+                        <option value="oils">Oils</option>
+                        <option value="condiments">Condiments</option>
+                        <option value="beverages">Beverages</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <button class="btn btn-outline" onclick="toggleActiveFilter('materials')" id="materials-active-filter">
+                        <i class="fas fa-filter"></i> Active Only
+                    </button>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table id="materials-table" class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Material</th>
+                            <th>Category</th>
+                            <th>Stock</th>
+                            <th>Unit Cost</th>
+                            <th>Status</th>
+                            <th>Supplier</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="materials-tbody">
+                        <!-- Data will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Prep Items Tab -->
+        <div id="prep-items" class="tab-content">
+            <div class="content-header">
+                <h2><i class="fas fa-chef-hat"></i> Prep Items</h2>
+                <div class="search-filters">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="prep-search" placeholder="Search prep items..." oninput="filterPrepItems()">
+                    </div>
+                    <select id="prep-category-filter" onchange="filterPrepItems()">
+                        <option value="">All Categories</option>
+                        <option value="sauces">Sauces</option>
+                        <option value="marinades">Marinades</option>
+                        <option value="doughs">Doughs</option>
+                        <option value="stocks">Stocks</option>
+                        <option value="soups">Soups</option>
+                        <option value="salads">Salads</option>
+                        <option value="proteins">Proteins</option>
+                        <option value="vegetables">Vegetables</option>
+                        <option value="desserts">Desserts</option>
+                        <option value="garnishes">Garnishes</option>
+                        <option value="other">Other</option>
+                    </select>
+                    <button class="btn btn-outline" onclick="toggleActiveFilter('prep')" id="prep-active-filter">
+                        <i class="fas fa-filter"></i> Active Only
+                    </button>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table id="prep-items-table" class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Prep Item</th>
+                            <th>Category</th>
+                            <th>Yield</th>
+                            <th>Prep Time</th>
+                            <th>Cost/Portion</th>
+                            <th>Shelf Life</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="prep-items-tbody">
+                        <!-- Data will be loaded here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Alerts Tab -->
+        <div id="alerts" class="tab-content">
+            <div class="content-header">
+                <h2><i class="fas fa-exclamation-triangle"></i> Inventory Alerts</h2>
+                <div class="alert-filters">
+                    <select id="alert-status-filter" onchange="filterAlerts()">
+                        <option value="unacknowledged">Unacknowledged</option>
+                        <option value="acknowledged">Acknowledged</option>
+                        <option value="all">All Alerts</option>
+                    </select>
+                    <select id="alert-severity-filter" onchange="filterAlerts()">
+                        <option value="all">All Severity</option>
+                        <option value="critical">Critical</option>
+                        <option value="high">High</option>
+                        <option value="medium">Medium</option>
+                        <option value="low">Low</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div id="alerts-container">
+                <!-- Alerts will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Raw Material Modal -->
+    <div id="add-material-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="material-modal-title">Add Raw Material</h3>
+                <button class="close-btn" onclick="closeModal('add-material-modal')">&times;</button>
+            </div>
+            <form id="material-form" onsubmit="saveMaterial(event)">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="material-name">Material Name *</label>
+                        <input type="text" id="material-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="material-code">Material Code *</label>
+                        <input type="text" id="material-code" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="material-category">Category *</label>
+                        <select id="material-category" required>
+                            <option value="">Select category</option>
+                            <option value="vegetables">Vegetables</option>
+                            <option value="fruits">Fruits</option>
+                            <option value="meat">Meat</option>
+                            <option value="seafood">Seafood</option>
+                            <option value="dairy">Dairy</option>
+                            <option value="grains">Grains</option>
+                            <option value="spices">Spices</option>
+                            <option value="oils">Oils</option>
+                            <option value="condiments">Condiments</option>
+                            <option value="beverages">Beverages</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="material-unit">Base Unit *</label>
+                        <select id="material-unit" required>
+                            <option value="">Select unit</option>
+                            <option value="kg">kg</option>
+                            <option value="g">g</option>
+                            <option value="lb">lb</option>
+                            <option value="oz">oz</option>
+                            <option value="l">l</option>
+                            <option value="ml">ml</option>
+                            <option value="pieces">pieces</option>
+                            <option value="units">units</option>
+                            <option value="portions">portions</option>
+                            <option value="dozen">dozen</option>
+                            <option value="box">box</option>
+                            <option value="case">case</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="material-cost">Cost per Unit *</label>
+                        <input type="number" step="0.01" id="material-cost" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="material-current-stock">Current Stock</label>
+                        <input type="number" step="0.01" id="material-current-stock" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="material-min-stock">Minimum Stock</label>
+                        <input type="number" step="0.01" id="material-min-stock" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="material-reorder-point">Reorder Point</label>
+                        <input type="number" step="0.01" id="material-reorder-point" value="0">
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="material-description">Description</label>
+                        <textarea id="material-description" rows="3"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="material-supplier">Supplier Name</label>
+                        <input type="text" id="material-supplier">
+                    </div>
+                    <div class="form-group">
+                        <label for="material-shelf-life">Shelf Life (Days)</label>
+                        <input type="number" id="material-shelf-life" value="0">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('add-material-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Material</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Prep Item Modal -->
+    <div id="add-prep-item-modal" class="modal">
+        <div class="modal-content" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3 id="prep-modal-title">Add Prep Item</h3>
+                <button class="close-btn" onclick="closeModal('add-prep-item-modal')">&times;</button>
+            </div>
+            <form id="prep-item-form" onsubmit="savePrepItem(event)">
+                <!-- Basic Information -->
+                <div class="section-header">
+                    <h4><i class="fas fa-utensils"></i> Basic Information</h4>
+                </div>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="prep-name">Prep Item Name *</label>
+                        <input type="text" id="prep-name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prep-code">Prep Item Code *</label>
+                        <input type="text" id="prep-code" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prep-category">Category *</label>
+                        <select id="prep-category" required>
+                            <option value="">Select category</option>
+                            <option value="sauces">Sauces</option>
+                            <option value="marinades">Marinades</option>
+                            <option value="doughs">Doughs</option>
+                            <option value="stocks">Stocks</option>
+                            <option value="soups">Soups</option>
+                            <option value="salads">Salads</option>
+                            <option value="proteins">Proteins</option>
+                            <option value="vegetables">Vegetables</option>
+                            <option value="desserts">Desserts</option>
+                            <option value="garnishes">Garnishes</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="prep-yield-quantity">Yield Quantity *</label>
+                        <input type="number" step="0.01" id="prep-yield-quantity" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="prep-yield-unit">Yield Unit *</label>
+                        <select id="prep-yield-unit" required>
+                            <option value="">Select unit</option>
+                            <option value="kg">kg</option>
+                            <option value="g">g</option>
+                            <option value="l">l</option>
+                            <option value="ml">ml</option>
+                            <option value="pieces">pieces</option>
+                            <option value="portions">portions</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="prep-portion-size">Portion Size</label>
+                        <input type="number" step="0.01" id="prep-portion-size" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="prep-time">Prep Time (minutes)</label>
+                        <input type="number" id="prep-time" value="0">
+                    </div>
+                    <div class="form-group">
+                        <label for="prep-shelf-life">Shelf Life (hours)</label>
+                        <input type="number" id="prep-shelf-life" value="0">
+                    </div>
+                </div>
+                
+                <!-- Recipe/Ingredients Section -->
+                <div class="section-header" style="margin-top: 2rem;">
+                    <h4><i class="fas fa-list-ul"></i> Recipe & Ingredients</h4>
+                    <button type="button" class="btn btn-outline btn-small" onclick="addIngredientRow()">
+                        <i class="fas fa-plus"></i> Add Ingredient
+                    </button>
+                </div>
+                
+                <div class="ingredients-section">
+                    <div class="ingredients-table-container">
+                        <table class="ingredients-table">
+                            <thead>
+                                <tr>
+                                    <th>Raw Material</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Notes</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ingredients-tbody">
+                                <!-- Ingredient rows will be added here -->
+                            </tbody>
+                        </table>
+                        <div id="no-ingredients-message" class="no-ingredients" style="display: block;">
+                            <i class="fas fa-info-circle"></i>
+                            <p>No ingredients added yet. Click "Add Ingredient" to start building your recipe.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Description -->
+                <div class="form-group full-width" style="margin-top: 1.5rem;">
+                    <label for="prep-description">Description & Instructions</label>
+                    <textarea id="prep-description" rows="3" placeholder="Preparation instructions, cooking notes, storage requirements..."></textarea>
+                </div>
+                
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline" onclick="closeModal('add-prep-item-modal')">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Prep Item</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Loading...</p>
+        </div>
+    </div>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="toast-container"></div>
+
+    <script src="/static/inventory.js"></script>
+</body>
+</html>
